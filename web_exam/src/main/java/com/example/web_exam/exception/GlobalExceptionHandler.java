@@ -3,11 +3,11 @@ package com.example.web_exam.exception;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.ui.Model;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.servlet.ModelAndView;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
@@ -36,7 +36,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(CaseStudyNotFoundException.class)
-    public Object handleNotFound(CaseStudyNotFoundException ex, HttpServletRequest request, Model model) {
+    public Object handleNotFound(CaseStudyNotFoundException ex, HttpServletRequest request) {
         if (isApiRequest(request)) {
             Map<String, Object> body = new LinkedHashMap<>();
             body.put("timestamp", LocalDateTime.now().toString());
@@ -45,10 +45,11 @@ public class GlobalExceptionHandler {
             body.put("message", ex.getMessage());
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
         }
-        model.addAttribute("statusCode", 404);
-        model.addAttribute("errorTitle", "Case study not found");
-        model.addAttribute("errorMessage", ex.getMessage());
-        return "error/not-found";
+        ModelAndView mav = new ModelAndView("error/not-found", HttpStatus.NOT_FOUND);
+        mav.addObject("statusCode", 404);
+        mav.addObject("errorTitle", "Case study not found");
+        mav.addObject("errorMessage", ex.getMessage());
+        return mav;
     }
 
     @ExceptionHandler(DuplicateSlugException.class)
