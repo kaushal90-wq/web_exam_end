@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Work &amp; Case Studies')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('work')}"></header>
+
+<main id="main-content">
+    <section class="page-hero">
+        <div class="container">
+            <span class="eyebrow">Selected Studio Work</span>
+            <h1 class="page-title">Digital products engineered for measurable impact.</h1>
+            <p class="page-lead">
+                Explore Angaar Labs Studio case studies across web engineering, design systems, and cloud-scale
+                platforms. Filter by capability, industry, tech stack, or search keywords.
+            </p>
+        </div>
+    </section>
+
+    <section class="filter-section" aria-label="Portfolio filters">
+        <div class="container">
+            <form id="work-filter-form" class="filter-panel" method="get" th:action="@{/work}">
+                <input type="hidden" id="filter-category" name="category" th:value="${activeCategory}">
+                <input type="hidden" id="filter-tag" name="tag" th:value="${activeTag}">
+
+                <div class="filter-top-row">
+                    <div class="field-group">
+                        <label class="field-label" for="filter-q">Search projects</label>
+                        <input id="filter-q"
+                               class="input"
+                               type="search"
+                               name="q"
+                               th:value="${activeQuery}"
+                               placeholder="Search title, client, stack, or outcome...">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="filter-industry">Industry</label>
+                        <select id="filter-industry" class="select" name="industry">
+                            <option value="">All industries</option>
+                            <option th:each="ind : ${filters.industries()}"
+                                    th:value="${ind}"
+                                    th:text="${ind}"
+                                    th:selected="${activeIndustry == ind}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="filter-year">Year</label>
+                        <select id="filter-year" class="select" name="year">
+                            <option value="">All years</option>
+                            <option th:each="yr : ${filters.years()}"
+                                    th:value="${yr}"
+                                    th:text="${yr}"
+                                    th:selected="${activeYear != null and activeYear == yr}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="filter-sort">Sort by</label>
+                        <select id="filter-sort" class="select" name="sort">
+                            <option value="featured" th:selected="${activeSort == 'featured'}">Featured first</option>
+                            <option value="newest" th:selected="${activeSort == 'newest'}">Newest year</option>
+                            <option value="oldest" th:selected="${activeSort == 'oldest'}">Oldest year</option>
+                            <option value="title" th:selected="${activeSort == 'title'}">Title (A-Z)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-dark">Apply</button>
+                </div>
+
+                <div class="filter-chips-row">
+                    <div class="chip-list" role="group" aria-label="Service category filter">
+                        <button type="button"
+                                class="filter-chip"
+                                data-category-chip=""
+                                th:classappend="${activeCategory == ''} ? 'is-selected'"
+                                th:attr="aria-pressed=${activeCategory == ''}">
+                            All Work
+                        </button>
+                        <button type="button"
+                                class="filter-chip"
+                                th:each="cat : ${filters.categories()}"
+                                th:attr="data-category-chip=${cat}, aria-pressed=${activeCategory == cat}"
+                                th:classappend="${activeCategory == cat} ? 'is-selected'"
+                                th:text="${cat}">
+                        </button>
+                    </div>
+
+                    <div class="chip-list">
+                        <label class="checkbox-label">
+                            <input type="checkbox"
+                                   id="filter-featured"
+                                   name="featured"
+                                   value="true"
+                                   th:checked="${activeFeatured}">
+                            <span>Featured only</span>
+                        </label>
+                        <button type="button" class="btn btn-secondary btn-sm" data-reset-filters>
+                            Reset filters
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filter-tag-row" role="group" aria-label="Technology and capability tags"
+                     th:if="${!#lists.isEmpty(filters.tags())}">
+                    <span class="field-label">Tech &amp; Stack:</span>
+                    <button type="button"
+                            class="tag-chip"
+                            th:each="t : ${filters.tags()}"
+                            th:attr="data-tag-chip=${t}, aria-pressed=${activeTag == t}"
+                            th:classappend="${activeTag == t} ? 'is-selected'"
+                            th:text="${t}">
+                    </button>
+                </div>
+            </form>
+
+            <div class="results-meta">
+                <p id="results-status"
+                   class="results-count"
+                   role="status"
+                   aria-live="polite"
+                   th:text="'Showing ' + ${pageResponse.totalItems()} + (${pageResponse.totalItems() == 1} ? ' case study' : ' case studies')">
+                    Showing 0 case studies
+                </p>
+                <a th:href="@{/admin/case-studies}" class="read-link">Manage in CMS Admin &rarr;</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="work-section" aria-label="Case study results">
+        <div class="container">
+            <div id="studies-grid" class="studies-grid" th:hidden="${#lists.isEmpty(studies)}">
+                <article class="study-card" th:each="study : ${studies}">
+                    <div class="study-cover"
+                         th:style="'--card-accent: ' + (${study.accentColor()} != null ? ${study.accentColor()} : '#e85d3f') + ';'">
+                        <img th:if="${study.coverImageUrl() != null and !#strings.isEmpty(study.coverImageUrl())}"
+                             th:src="${study.coverImageUrl()}"
+                             alt="">
+                        <div class="study-cover-top">
+                            <span class="badge badge-glass" th:text="${study.serviceCategory()}">Category</span>
+                            <span class="badge badge-featured" th:if="${study.featured()}">Featured</span>
+                        </div>
+                        <div class="study-cover-bottom">
+                            <div class="study-impact-banner"
+                                 th:if="${study.impactMetric() != null}"
+                                 th:text="${study.impactMetric()}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="study-body">
+                        <div class="study-meta-line">
+                            <span th:text="${study.clientName()}">Client</span>
+                            <span aria-hidden="true">&middot;</span>
+                            <span th:text="${study.industry()}">Industry</span>
+                            <span aria-hidden="true">&middot;</span>
+                            <span th:text="${study.projectYear()}">2026</span>
+                        </div>
+
+                        <h2 class="study-title">
+                            <a th:href="@{/work/{slug}(slug=${study.slug()})}" th:text="${study.title()}">
+                                Case Study Title
+                            </a>
+                        </h2>
+
+                        <p class="study-summary" th:text="${study.summary()}">Summary</p>
+
+                        <div class="study-tags">
+                            <button type="button"
+                                    class="tag-chip"
+                                    th:each="t : ${study.tags()}"
+                                    th:attr="data-inline-tag=${t}"
+                                    th:text="${t}">
+                            </button>
+                        </div>
+
+                        <div class="study-footer">
+                            <span class="field-label"
+                                  th:text="${study.duration() != null ? study.duration() : 'Studio Case Study'}">
+                            </span>
+                            <a class="read-link" th:href="@{/work/{slug}(slug=${study.slug()})}">
+                                Read case study <span aria-hidden="true">&rarr;</span>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <div id="work-empty-state" class="empty-state" th:hidden="${!#lists.isEmpty(studies)}">
+                <h2>No matching case studies found</h2>
+                <p class="page-lead" style="margin-inline: auto;">
+                    Try clearing one or more filters, or search with a broader keyword.
+                </p>
+                <div style="margin-top: 1.25rem;">
+                    <button type="button" class="btn btn-primary" data-reset-filters>Reset all filters</button>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/work-filter.js}" defer></script>
+</body>
+</html>
