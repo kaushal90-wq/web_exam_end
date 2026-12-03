@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studio CMS Dashboard — Angaar Labs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to dashboard content</a>
+
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" th:href="@{/dashboard}">
+            <span class="brand-mark" aria-hidden="true">AL</span>
+            <span>Angaar Labs CMS</span>
+        </a>
+
+        <nav class="topbar-nav" aria-label="Dashboard sections">
+            <a class="nav-link is-active" href="#overview">Overview</a>
+            <a class="nav-link" href="#case-studies">Case Studies</a>
+            <a class="nav-link" href="#inquiries">Project Inquiries</a>
+            <a class="nav-link" href="#services">Services</a>
+        </nav>
+
+        <div class="topbar-actions">
+            <span class="badge badge-saffron btn-desktop-only">Mock Data Mode</span>
+            <button id="new-study-btn" class="btn btn-primary btn-sm btn-desktop-only" type="button">
+                + New Case Study
+            </button>
+            <button id="mobile-menu-toggle"
+                    class="menu-toggle"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="mobile-drawer"
+                    aria-label="Toggle dashboard menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile dashboard navigation">
+        <div class="mobile-drawer-links">
+            <a class="nav-link" href="#overview">Overview Metrics</a>
+            <a class="nav-link" href="#case-studies">Case Studies Management</a>
+            <a class="nav-link" href="#inquiries">Project Inquiries</a>
+            <a class="nav-link" href="#services">Studio Services</a>
+            <button class="btn btn-primary btn-sm" type="button" onclick="document.getElementById('new-study-btn').click();">
+                + New Case Study
+            </button>
+        </div>
+    </nav>
+</header>
+
+<main id="main-content" class="dashboard-main">
+    <div class="container">
+        <div class="page-header" id="overview">
+            <div>
+                <span class="eyebrow">
+                    <span class="eyebrow-dot" aria-hidden="true"></span>
+                    PS15 // The Angaar Labs Studio Website
+                </span>
+                <h1 class="page-title">Studio Admin &amp; Overview Dashboard</h1>
+                <p class="page-subtitle">
+                    Monitor studio pipeline metrics, manage portfolio case studies, and triage incoming project inquiries.
+                </p>
+            </div>
+            <div class="action-row">
+                <span class="badge badge-muted">Placeholder Service: MockStudioDashboardService</span>
+            </div>
+        </div>
+
+        <!-- Live Accessibility Toast Region -->
+        <div id="dashboard-toast" class="toast-region" aria-live="polite"></div>
+
+        <!-- 1. Overview Metric Cards -->
+        <section class="kpi-grid" aria-label="Studio overview metrics">
+            <article class="kpi-card">
+                <div class="kpi-head">
+                    <span class="kpi-label">Published Case Studies</span>
+                    <span class="badge badge-sage">Portfolio</span>
+                </div>
+                <div id="kpi-published-studies" class="kpi-value" th:text="${metrics.publishedCaseStudies}">5</div>
+                <div class="kpi-foot">
+                    of <span id="kpi-total-studies" th:text="${metrics.totalCaseStudies}">6</span> total case studies
+                </div>
+            </article>
+
+            <article class="kpi-card">
+                <div class="kpi-head">
+                    <span class="kpi-label">Active Services</span>
+                    <span class="badge badge-cobalt">Capabilities</span>
+                </div>
+                <div class="kpi-value" th:text="${metrics.activeServices}">4</div>
+                <div class="kpi-foot">Published service tracks</div>
+            </article>
+
+            <article class="kpi-card">
+                <div class="kpi-head">
+                    <span class="kpi-label">New Inquiries</span>
+                    <span class="badge badge-ember">Inbox</span>
+                </div>
+                <div id="kpi-new-inquiries" class="kpi-value" th:text="${metrics.newInquiries}">2</div>
+                <div class="kpi-foot">
+                    out of <span th:text="${metrics.totalInquiries}">5</span> submitted briefs
+                </div>
+            </article>
+
+            <article class="kpi-card">
+                <div class="kpi-head">
+                    <span class="kpi-label">Response &amp; Conversion</span>
+                    <span class="badge badge-saffron">SLA</span>
+                </div>
+                <div class="kpi-value" th:text="${metrics.inquiryConversionRate}">38%</div>
+                <div class="kpi-foot">
+                    Avg first reply: <strong th:text="${metrics.avgResponseTime}">4.2 hrs</strong>
+                </div>
+            </article>
+        </section>
+
+        <!-- 2. Case Studies Management Preview -->
+        <section id="case-studies" class="panel" aria-labelledby="case-studies-heading">
+            <div class="panel-header">
+                <div>
+                    <h2 id="case-studies-heading" class="panel-title">Case Studies Management</h2>
+                    <p class="panel-desc">
+                        Preview, filter, and simulate updates wired for <code>POST /api/admin/case-studies</code>.
+                    </p>
+                </div>
+                <button class="btn btn-primary btn-sm" type="button"
+                        onclick="document.getElementById('new-study-btn').click();">
+                    + Add Case Study
+                </button>
+            </div>
+
+            <div class="toolbar">
+                <div class="filter-pills" role="group" aria-label="Filter case studies by category">
+                    <button type="button" class="filter-pill" data-study-category="ALL" aria-pressed="true">All</button>
+                    <button th:each="cat : ${caseStudyCategories}"
+                            type="button"
+                            class="filter-pill"
+                            th:attr="data-study-category=${cat}"
+                            aria-pressed="false"
+                            th:text="${cat}">Category</button>
+                </div>
+
+                <div>
+                    <label class="sr-only" for="study-search">Search case studies</label>
+                    <input id="study-search" class="form-control" type="search"
+                           placeholder="Search title, client, stack...">
+                </div>
+            </div>
+
+            <p id="study-count-live" aria-live="polite"
+               style="font-size: var(--text-xs); color: var(--color-ink-subtle); margin-bottom: var(--space-3);"
+               th:text="'Showing ' + ${#lists.size(caseStudies)} + ' case studies'">
+                Showing 6 case studies
+            </p>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Title &amp; Route</th>
+                        <th>Client &amp; Category</th>
+                        <th>Outcome &amp; Stack</th>
+                        <th>Status</th>
+                        <th>Quick Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="case-studies-tbody">
+                    <tr th:each="study : ${caseStudies}"
+                        data-study-row="true"
+                        th:attr="data-title=${study.title},data-slug=${study.slug},data-client=${study.clientName},data-category=${study.category},data-status=${study.status},data-outcome=${study.outcomeSummary},data-stack=${study.techStack}">
+                        <td>
+                            <strong data-cell-title th:text="${study.title}">Title</strong>
+                            <div class="mono-slug" data-cell-slug th:text="'/work/' + ${study.slug}">/work/slug</div>
+                        </td>
+                        <td>
+                            <div data-cell-client th:text="${study.clientName}">Client</div>
+                            <div style="margin-top: 0.25rem;">
+                                <span class="badge badge-muted" data-cell-category th:text="${study.category}">Web Apps</span>
+                                <span th:if="${study.featured}" class="badge badge-saffron">Featured</span>
+                            </div>
+                        </td>
+                        <td style="max-width: 20rem;">
+                            <div data-cell-outcome th:text="${study.outcomeSummary}">Outcome</div>
+                            <div class="chip-list">
+                                <span class="chip" th:text="${study.techStack}">Spring Boot</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  data-status-badge
+                                  th:classappend="${study.status == 'PUBLISHED'} ? ' badge-sage' : ' badge-muted'"
+                                  th:text="${study.status}">PUBLISHED</span>
+                        </td>
+                        <td>
+                            <div class="action-row">
+                                <button type="button" class="btn btn-secondary btn-sm" data-edit-study>Edit</button>
+                                <button type="button" class="btn btn-ghost btn-sm" data-toggle-study-status
+                                        th:text="${study.status == 'PUBLISHED'} ? 'Unpublish' : 'Publish'">Unpublish</button>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <pre id="study-api-preview" class="code-preview" hidden></pre>
+        </section>
+
+        <!-- 3. Submitted Project Inquiries -->
+        <section id="inquiries" class="panel" aria-labelledby="inquiries-heading">
+            <div class="panel-header">
+                <div>
+                    <h2 id="inquiries-heading" class="panel-title">Submitted Project Inquiries</h2>
+                    <p class="panel-desc">
+                        Visitor briefs routed from <code>POST /api/inquiries</code> — inspect scope and update mock triage state.
+                    </p>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <div class="filter-pills" role="group" aria-label="Filter inquiries by status">
+                    <button type="button" class="filter-pill" data-inquiry-filter="ALL" aria-pressed="true">All</button>
+                    <button th:each="st : ${inquiryStatuses}"
+                            type="button"
+                            class="filter-pill"
+                            th:attr="data-inquiry-filter=${st}"
+                            aria-pressed="false"
+                            th:text="${st}">NEW</button>
+                </div>
+
+                <div>
+                    <label class="sr-only" for="inquiry-search">Search project inquiries</label>
+                    <input id="inquiry-search" class="form-control" type="search"
+                           placeholder="Search sender, company, scope...">
+                </div>
+            </div>
+
+            <p id="inquiry-count-live" aria-live="polite"
+               style="font-size: var(--text-xs); color: var(--color-ink-subtle); margin-bottom: var(--space-3);"
+               th:text="'Showing ' + ${#lists.size(inquiries)} + ' inquiries'">
+                Showing 5 inquiries
+            </p>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Sender &amp; Company</th>
+                        <th>Budget &amp; Scope</th>
+                        <th>Status</th>
+                        <th>Mock Triage</th>
+                    </tr>
+                    </thead>
+                    <tbody id="inquiries-tbody">
+                    <tr th:each="inq : ${inquiries}"
+                        data-inquiry-row="true"
+                        th:attr="data-inquiry-status=${inq.status},data-sender=${inq.senderName},data-email=${inq.senderEmail},data-company=${inq.company},data-service=${inq.serviceInterest},data-budget=${inq.budgetRange},data-timeline=${inq.timeline},data-scope=${inq.scopeSummary}">
+                        <td style="min-width: 12rem;">
+                            <strong th:text="${inq.senderName}">Sender</strong>
+                            <div style="font-size: var(--text-xs); color: var(--color-ink-muted);" th:text="${inq.company}">Company</div>
+                            <div class="mono-slug" th:text="${inq.senderEmail}">email</div>
+                            <div class="mono-slug" th:text="${inq.submittedAt}">Today</div>
+                        </td>
+                        <td style="min-width: 18rem;">
+                            <div class="action-row" style="margin-bottom: var(--space-1);">
+                                <span class="badge badge-muted" th:text="${inq.budgetRange}">$25k - $50k</span>
+                                <span class="chip" th:text="${inq.timeline}">6-10 weeks</span>
+                                <span class="chip" th:text="${inq.serviceInterest}">Service</span>
+                            </div>
+                            <p style="font-size: var(--text-xs); color: var(--color-ink-muted);" th:text="${inq.scopeSummary}">Scope</p>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  data-inquiry-badge
+                                  th:classappend="${inq.status == 'NEW'} ? ' badge-ember' : (${inq.status == 'IN_REVIEW'} ? ' badge-cobalt' : (${inq.status == 'REPLIED'} ? ' badge-sage' : ' badge-muted'))"
+                                  th:text="${inq.status}">NEW</span>
+                        </td>
+                        <td style="min-width: 13rem;">
+                            <div class="action-row">
+                                <label class="sr-only" th:for="'inq-status-' + ${inq.id}">Update inquiry status</label>
+                                <select class="form-control" th:id="'inq-status-' + ${inq.id}"
+                                        data-inquiry-status-select
+                                        style="padding: 0.32rem 0.55rem; font-size: var(--text-xs);">
+                                    <option th:each="st : ${inquiryStatuses}"
+                                            th:value="${st}"
+                                            th:text="${st}"
+                                            th:selected="${st == inq.status}">NEW</option>
+                                </select>
+                                <button type="button" class="btn btn-secondary btn-sm" data-view-inquiry>Inspect</button>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4. Active Studio Services Summary -->
+        <section id="services" class="panel" aria-labelledby="services-heading">
+            <div class="panel-header">
+                <div>
+                    <h2 id="services-heading" class="panel-title">Studio Services Catalog</h2>
+                    <p class="panel-desc">Mock service tracks linked to portfolio case studies and inquiry options.</p>
+                </div>
+            </div>
+            <div class="services-grid">
+                <article th:each="srv : ${services}" class="service-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="badge badge-ember" th:text="${srv.badgeCode}">01 / BUILD</span>
+                        <span class="badge badge-sage" th:if="${srv.active}">Active</span>
+                    </div>
+                    <h3 style="font-size: var(--text-base); margin-top: var(--space-1);" th:text="${srv.title}">Service Title</h3>
+                    <div class="mono-slug" th:text="'Timeline: ' + ${srv.typicalTimeline}">6-12 weeks</div>
+                    <div style="font-size: var(--text-xs); color: var(--color-ink-muted); margin-top: auto;"
+                         th:text="${srv.linkedCaseStudies} + ' linked case studies'">3 linked case studies</div>
+                </article>
+            </div>
+        </section>
+    </div>
+</main>
+
+<!-- Modal: Create / Edit Case Study (Mock State) -->
+<div id="case-study-modal"
+     class="modal-backdrop"
+     aria-hidden="true"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="study-modal-title">
+    <div class="modal-dialog">
+        <div class="modal-head">
+            <h2 id="study-modal-title" style="font-size: var(--text-xl);">Create Case Study</h2>
+            <button type="button" class="btn btn-ghost btn-sm" data-close-modal>Close</button>
+        </div>
+
+        <form id="mock-study-form" class="form-grid">
+            <div class="form-field">
+                <label class="form-label" for="study-title-input">Project Title *</label>
+                <input id="study-title-input" name="title" class="form-control" type="text" required
+                       placeholder="e.g. SolarPulse Telemetry">
+            </div>
+
+            <div class="form-field">
+                <label class="form-label" for="study-slug-input">URL Slug</label>
+                <input id="study-slug-input" name="slug" class="form-control" type="text"
+                       placeholder="auto-generated if blank">
+            </div>
+
+            <div class="form-field">
+                <label class="form-label" for="study-client-input">Client Name *</label>
+                <input id="study-client-input" name="clientName" class="form-control" type="text" required
+                       placeholder="e.g. SolarPulse Grid">
+            </div>
+
+            <div class="form-field">
+                <label class="form-label" for="study-category-input">Category *</label>
+                <select id="study-category-input" name="category" class="form-control" required>
+                    <option value="Web Apps">Web Apps</option>
+                    <option value="Design Systems">Design Systems</option>
+                    <option value="E-Commerce">E-Commerce</option>
+                    <option value="AI &amp; Data">AI &amp; Data</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label class="form-label" for="study-status-input">Status</label>
+                <select id="study-status-input" name="status" class="form-control">
+                    <option value="PUBLISHED">PUBLISHED</option>
+                    <option value="DRAFT">DRAFT</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label class="form-label" for="study-stack-input">Tech Stack *</label>
+                <input id="study-stack-input" name="techStack" class="form-control" type="text" required
+                       placeholder="Spring Boot, MySQL, Thymeleaf">
+            </div>
+
+            <div class="form-field form-field-full">
+                <label class="form-label" for="study-outcome-input">Outcome Summary *</label>
+                <input id="study-outcome-input" name="outcomeSummary" class="form-control" type="text" required
+                       placeholder="e.g. 45% faster onboarding · 99.9% uptime">
+            </div>
+
+            <div class="form-field-full action-row" style="justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+                <button type="submit" class="btn btn-primary">Save to Mock Dashboard</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Inspect Project Inquiry -->
+<div id="inquiry-modal"
+     class="modal-backdrop"
+     aria-hidden="true"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="inq-modal-sender">
+    <div class="modal-dialog">
+        <div class="modal-head">
+            <div>
+                <span class="eyebrow">Project Brief Inspection</span>
+                <h2 id="inq-modal-sender" style="font-size: var(--text-xl); margin-top: 0.25rem;">Sender</h2>
+                <p id="inq-modal-meta" style="font-size: var(--text-xs); color: var(--color-ink-muted);"></p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" data-close-modal>Close</button>
+        </div>
+
+        <div style="display: grid; gap: var(--space-3); font-size: var(--text-sm);">
+            <div class="action-row">
+                <span class="badge badge-ember" id="inq-modal-service">Service</span>
+                <span class="badge badge-muted" id="inq-modal-budget">Budget</span>
+                <span class="chip" id="inq-modal-timeline">Timeline</span>
+            </div>
+            <div style="background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-4);">
+                <div style="font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-ink-subtle); margin-bottom: var(--space-2);">
+                    PROJECT SCOPE BRIEF
+                </div>
+                <p id="inq-modal-scope"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/dashboard.js}" defer></script>
+</body>
+</html>
