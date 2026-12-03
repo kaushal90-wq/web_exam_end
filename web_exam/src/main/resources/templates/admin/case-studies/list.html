@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin: Manage Case Studies')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('admin')}"></header>
+
+<main id="main-content" class="container">
+    <div class="admin-header-bar">
+        <div>
+            <span class="eyebrow">CMS Admin Workspace</span>
+            <h1 class="page-title" style="font-size: var(--text-3xl); margin-bottom: 0.3rem;">Case Study Management</h1>
+            <p class="page-lead" style="font-size: var(--text-base);">
+                Create, edit, publish, feature, and organize Angaar Labs Studio portfolio case studies.
+            </p>
+        </div>
+        <div class="chip-list">
+            <a th:href="@{/admin}" class="btn btn-secondary">Studio Overview</a>
+            <a th:href="@{/work}" class="btn btn-secondary">View Public Work</a>
+            <a th:href="@{/admin/case-studies/new}" class="btn btn-primary">+ New Case Study</a>
+            <form th:action="@{/logout}" method="post" style="display: inline;">
+                <button type="submit" class="btn btn-secondary">Sign out</button>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}"></div>
+
+    <section class="kpi-grid" aria-label="Case study statistics">
+        <div class="kpi-card">
+            <div class="field-label">Total Case Studies</div>
+            <div class="kpi-value" th:text="${stats.totalCount()}">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="field-label">Published Live</div>
+            <div class="kpi-value" style="color: var(--color-success);" th:text="${stats.publishedCount()}">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="field-label">Drafts</div>
+            <div class="kpi-value" style="color: var(--color-warning);" th:text="${stats.draftCount()}">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="field-label">Featured</div>
+            <div class="kpi-value" style="color: var(--color-accent);" th:text="${stats.featuredCount()}">0</div>
+        </div>
+    </section>
+
+    <form class="filter-panel" method="get" th:action="@{/admin/case-studies}" style="margin-bottom: 1.5rem;">
+        <div class="filter-top-row">
+            <div class="field-group">
+                <label class="field-label" for="admin-q">Search</label>
+                <input id="admin-q" class="input" type="search" name="q" th:value="${activeQuery}"
+                       placeholder="Search title, client, or stack...">
+            </div>
+            <div class="field-group">
+                <label class="field-label" for="admin-category">Category</label>
+                <select id="admin-category" class="select" name="category">
+                    <option value="">All categories</option>
+                    <option th:each="cat : ${categories}"
+                            th:value="${cat}"
+                            th:text="${cat}"
+                            th:selected="${activeCategory == cat}">
+                    </option>
+                </select>
+            </div>
+            <div class="field-group">
+                <label class="field-label" for="admin-published">Status</label>
+                <select id="admin-published" class="select" name="published">
+                    <option value="">All statuses</option>
+                    <option value="true" th:selected="${activePublished != null and activePublished}">Published only</option>
+                    <option value="false" th:selected="${activePublished != null and !activePublished}">Drafts only</option>
+                </select>
+            </div>
+            <div class="field-group">
+                <label class="field-label" for="admin-sort">Sort</label>
+                <select id="admin-sort" class="select" name="sort">
+                    <option value="newest" th:selected="${activeSort == 'newest'}">Newest</option>
+                    <option value="featured" th:selected="${activeSort == 'featured'}">Featured order</option>
+                    <option value="title" th:selected="${activeSort == 'title'}">Title (A-Z)</option>
+                    <option value="oldest" th:selected="${activeSort == 'oldest'}">Oldest</option>
+                </select>
+            </div>
+            <div class="chip-list">
+                <button type="submit" class="btn btn-dark">Filter</button>
+                <a th:href="@{/admin/case-studies}" class="btn btn-secondary">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-card" th:if="${!#lists.isEmpty(studies)}">
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>Case Study</th>
+                <th>Category &amp; Industry</th>
+                <th>Year &amp; Impact</th>
+                <th>Visibility</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="study : ${studies}">
+                <td>
+                    <strong th:text="${study.title()}">Title</strong>
+                    <div style="font-size: var(--text-xs); color: var(--color-ink-muted); margin-top: 0.2rem;">
+                        <span th:text="${study.clientName()}">Client</span> &middot;
+                        <code th:text="'/' + ${study.slug()}">/slug</code>
+                    </div>
+                </td>
+                <td>
+                    <div th:text="${study.serviceCategory()}">Category</div>
+                    <div style="font-size: var(--text-xs); color: var(--color-ink-muted);" th:text="${study.industry()}">Industry</div>
+                </td>
+                <td>
+                    <div th:text="${study.projectYear()}">2026</div>
+                    <div style="font-size: var(--text-xs); color: var(--color-success); font-weight: 700;"
+                         th:if="${study.impactMetric() != null}"
+                         th:text="${study.impactMetric()}">
+                    </div>
+                </td>
+                <td>
+                    <div class="chip-list">
+                        <span class="badge"
+                              th:classappend="${study.published()} ? 'badge-success' : 'badge-warning'"
+                              th:text="${study.published()} ? 'Published' : 'Draft'">
+                        </span>
+                        <span class="badge badge-accent" th:if="${study.featured()}">Featured</span>
+                    </div>
+                </td>
+                <td>
+                    <div class="action-row">
+                        <a th:if="${study.published()}"
+                           th:href="@{/work/{slug}(slug=${study.slug()})}"
+                           class="btn btn-secondary btn-sm">View</a>
+
+                        <a th:href="@{/admin/case-studies/{id}/edit(id=${study.id()})}"
+                           class="btn btn-dark btn-sm">Edit</a>
+
+                        <form th:action="@{/admin/case-studies/{id}/toggle-publish(id=${study.id()})}" method="post">
+                            <button type="submit" class="btn btn-secondary btn-sm"
+                                    th:text="${study.published()} ? 'Unpublish' : 'Publish'"></button>
+                        </form>
+
+                        <form th:action="@{/admin/case-studies/{id}/toggle-feature(id=${study.id()})}" method="post">
+                            <button type="submit" class="btn btn-secondary btn-sm"
+                                    th:text="${study.featured()} ? 'Unfeature' : 'Feature'"></button>
+                        </form>
+
+                        <form th:action="@{/admin/case-studies/{id}/delete(id=${study.id()})}"
+                              method="post"
+                              data-confirm-delete="true"
+                              th:attr="data-confirm-title=${study.title()}">
+                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(studies)}" style="margin-bottom: 3rem;">
+        <h2>No case studies match your filter</h2>
+        <p class="page-lead" style="margin-inline: auto;">
+            Reset filters or create a new studio case study.
+        </p>
+        <div style="margin-top: 1rem;" class="chip-list">
+            <a th:href="@{/admin/case-studies}" class="btn btn-secondary">Reset filters</a>
+            <a th:href="@{/admin/case-studies/new}" class="btn btn-primary">+ New Case Study</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

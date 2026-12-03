@@ -1,1 +1,51 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>services</title><link rel="stylesheet" href="/css/base.css"></head><body><nav><a href="/">Home</a> <a href="/services">Services</a> <a href="/work">Work</a> <a href="/about">About</a> <a href="/contact">Contact</a> <a href="/admin">Admin</a></nav><main><h1>Services</h1><article th:each="s : ${services}"><h2 th:text="${s.name}"></h2><p th:text="${s.description}"></p></article></main></body></html>
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Services')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('services')}"></header>
+
+<main id="main-content">
+    <section class="page-hero">
+        <div class="container">
+            <span class="eyebrow">Studio Capabilities</span>
+            <h1 class="page-title">Architecture, interface craft, and reliable delivery.</h1>
+            <p class="page-lead">
+                Every engagement combines reusable CSS design tokens, accessible semantic HTML, and battle-tested
+                Spring Boot backends.
+            </p>
+        </div>
+    </section>
+
+    <section class="container" style="padding: var(--space-6) 0 var(--space-7);">
+        <div class="studies-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+            <article class="narrative-card" th:each="srv : ${services}">
+                <div class="chip-list" style="justify-content: space-between;">
+                    <span class="badge badge-accent" th:text="${srv.badgeCode != null ? srv.badgeCode : 'CAPABILITY'}">01</span>
+                    <span class="badge badge-success" th:text="${srv.typicalTimeline != null ? srv.typicalTimeline : '6-10 weeks'}">Timeline</span>
+                </div>
+                <h2 style="margin: 0; font-family: var(--font-display); font-size: var(--text-2xl);" th:text="${srv.name}">Service Name</h2>
+                <p style="margin: 0; color: var(--color-ink-secondary);" th:text="${srv.description}">Description</p>
+                <div th:if="${srv.deliverables != null}">
+                    <div class="field-label" style="margin-bottom: 0.35rem;">Key Deliverables</div>
+                    <p style="margin: 0; font-size: var(--text-sm); font-weight: 600;" th:text="${srv.deliverables}"></p>
+                </div>
+                <div class="study-footer">
+                    <a th:href="@{/work(category=${srv.name})}" class="read-link">View case studies &rarr;</a>
+                    <a th:href="@{/contact(service=${srv.name})}" class="btn btn-secondary btn-sm">Request Scope</a>
+                </div>
+            </article>
+        </div>
+
+        <div class="cta-banner">
+            <div>
+                <h2 style="margin: 0 0 0.35rem; font-family: var(--font-display);">Need a custom multi-track engagement?</h2>
+                <p style="margin: 0; opacity: 0.85;">Combine design systems and full-stack platform delivery with a dedicated studio pod.</p>
+            </div>
+            <a th:href="@{/contact}" class="btn btn-primary">Discuss Your Project &rarr;</a>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

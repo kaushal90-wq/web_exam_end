@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${study.title()})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('work')}"></header>
+
+<main id="main-content">
+    <section class="detail-hero">
+        <div class="container">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a th:href="@{/work}">Work</a>
+                <span aria-hidden="true">/</span>
+                <a th:href="@{/work(category=${study.serviceCategory()})}" th:text="${study.serviceCategory()}">Category</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page" th:text="${study.title()}">Case Study</span>
+            </nav>
+
+            <div class="chip-list" style="margin-bottom: 1rem;">
+                <span class="badge badge-accent" th:text="${study.serviceCategory()}">Service Category</span>
+                <span class="badge badge-featured" th:if="${study.featured()}">Featured Case Study</span>
+                <span class="badge badge-success"
+                      th:if="${study.impactMetric() != null}"
+                      th:text="${study.impactMetric()}">
+                </span>
+            </div>
+
+            <h1 class="page-title" style="max-width: 24ch;" th:text="${study.title()}">Case Study Title</h1>
+            <p class="page-lead" th:text="${study.summary()}">Case study summary.</p>
+
+            <div class="chip-list" style="margin-top: 1.5rem;">
+                <a th:href="@{/work}" class="btn btn-secondary">&larr; Back to all work</a>
+                <a th:if="${study.liveUrl() != null and !#strings.isEmpty(study.liveUrl())}"
+                   th:href="${study.liveUrl()}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-primary">
+                    Visit live project &nearr;
+                </a>
+                <a th:href="@{/contact}" class="btn btn-dark">Start a similar project</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="container">
+        <div class="detail-grid">
+            <article class="narrative-card">
+                <div class="narrative-block">
+                    <h2>The Challenge</h2>
+                    <p th:text="${study.challenge()}">Challenge details.</p>
+                </div>
+
+                <div class="narrative-block">
+                    <h2>Architecture &amp; Solution</h2>
+                    <p th:text="${study.solution()}">Solution details.</p>
+                </div>
+
+                <div class="narrative-block">
+                    <h2>Measurable Results</h2>
+                    <p th:text="${study.results()}">Results details.</p>
+                </div>
+            </article>
+
+            <aside class="facts-card" aria-label="Project metadata">
+                <div class="fact-item">
+                    <div class="fact-label">Client</div>
+                    <div class="fact-value" th:text="${study.clientName()}">Client</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-label">Industry</div>
+                    <div class="fact-value">
+                        <a th:href="@{/work(industry=${study.industry()})}" class="read-link" th:text="${study.industry()}">Industry</a>
+                    </div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-label">Discipline</div>
+                    <div class="fact-value">
+                        <a th:href="@{/work(category=${study.serviceCategory()})}" class="read-link" th:text="${study.serviceCategory()}">Category</a>
+                    </div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-label">Year &amp; Timeline</div>
+                    <div class="fact-value"
+                         th:text="${study.projectYear()} + (${study.duration() != null} ? ' &middot; ' + ${study.duration()} : '')">
+                    </div>
+                </div>
+                <div class="fact-item" th:if="${!#sets.isEmpty(study.tags())}">
+                    <div class="fact-label">Technologies &amp; Tags</div>
+                    <div class="study-tags" style="margin-top: 0.5rem;">
+                        <a th:each="t : ${study.tags()}"
+                           th:href="@{/work(tag=${t})}"
+                           class="tag-chip"
+                           th:text="${t}">
+                        </a>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <section th:if="${!#lists.isEmpty(relatedStudies)}" aria-label="Related case studies" style="margin-bottom: 3rem;">
+            <div class="results-meta">
+                <h2 style="margin: 0; font-family: var(--font-display);">More Studio Case Studies</h2>
+                <a th:href="@{/work}" class="read-link">Explore full portfolio &rarr;</a>
+            </div>
+            <div class="studies-grid">
+                <article class="study-card" th:each="rel : ${relatedStudies}">
+                    <div class="study-body">
+                        <div class="study-meta-line">
+                            <span th:text="${rel.serviceCategory()}">Category</span>
+                            <span aria-hidden="true">&middot;</span>
+                            <span th:text="${rel.projectYear()}">2026</span>
+                        </div>
+                        <h3 class="study-title">
+                            <a th:href="@{/work/{slug}(slug=${rel.slug()})}" th:text="${rel.title()}">Related Title</a>
+                        </h3>
+                        <p class="study-summary" th:text="${rel.summary()}">Summary</p>
+                        <div class="study-footer">
+                            <span class="badge badge-success"
+                                  th:if="${rel.impactMetric() != null}"
+                                  th:text="${rel.impactMetric()}">
+                            </span>
+                            <a class="read-link" th:href="@{/work/{slug}(slug=${rel.slug()})}">Read &rarr;</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <div class="cta-banner">
+            <div>
+                <h2 style="margin: 0 0 0.35rem; font-family: var(--font-display);">Planning a web platform or redesign?</h2>
+                <p style="margin: 0; opacity: 0.85;">Tell Angaar Labs about your timeline, stack, and goals.</p>
+            </div>
+            <a th:href="@{/contact}" class="btn btn-primary">Submit Project Inquiry &rarr;</a>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

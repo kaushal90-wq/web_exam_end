@@ -1,1 +1,76 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>about</title><link rel="stylesheet" href="/css/base.css"></head><body><nav><a href="/">Home</a> <a href="/services">Services</a> <a href="/work">Work</a> <a href="/about">About</a> <a href="/contact">Contact</a> <a href="/admin">Admin</a></nav><main><h1>About us</h1><p>Agency information goes here.</p></main></body></html>
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('About Studio')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('about')}"></header>
+
+<main id="main-content">
+    <section class="page-hero">
+        <div class="container">
+            <span class="eyebrow">About Angaar Labs</span>
+            <h1 class="page-title">Senior product engineers and systems designers under one roof.</h1>
+            <p class="page-lead">
+                Founded to bridge the gap between visual craft and backend reliability, Angaar Labs builds durable web
+                platforms with measurable business outcomes.
+            </p>
+        </div>
+    </section>
+
+    <section class="container" style="padding: var(--space-6) 0 var(--space-7);">
+        <div class="detail-grid">
+            <article class="narrative-card">
+                <div class="narrative-block">
+                    <h2>How We Work</h2>
+                    <p>
+                        We run focused 2-week engineering sprints anchored by shared design tokens, strict Bean Validation
+                        boundaries, and automated integration testing. Instead of handing off static mockups, our designers
+                        and backend engineers ship together in Spring MVC, Thymeleaf, and modern web standards.
+                    </p>
+                </div>
+
+                <div class="narrative-block">
+                    <h2>Accessibility &amp; Motion Discipline</h2>
+                    <p>
+                        Every Angaar Labs interface ships with semantic landmarks, skip links, visible keyboard focus rings,
+                        ARIA live-region status updates for asynchronous filtering, and complete <code>prefers-reduced-motion</code>
+                        support so every user can navigate effortlessly on desktop or mobile.
+                    </p>
+                </div>
+            </article>
+
+            <aside class="facts-card" aria-label="Studio principles">
+                <div class="fact-item">
+                    <div class="fact-label">01 / Design Tokens</div>
+                    <div class="fact-value">Single CSS token source across marketing, portfolio, and CMS</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-label">02 / Full-Stack Rigor</div>
+                    <div class="fact-value">Spring Boot, Spring Security, JPA Specifications, Bean Validation</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-label">03 / Keyboard First</div>
+                    <div class="fact-value">Skip-links, focus management, arrow-key filter navigation</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-label">04 / Transparent Outcomes</div>
+                    <div class="fact-value">Every launch documented with measurable client metrics</div>
+                </div>
+            </aside>
+        </div>
+
+        <div class="cta-banner">
+            <div>
+                <h2 style="margin: 0 0 0.35rem; font-family: var(--font-display);">See our principles in production</h2>
+                <p style="margin: 0; opacity: 0.85;">Browse filterable studio case studies or send us a project inquiry.</p>
+            </div>
+            <div class="chip-list">
+                <a th:href="@{/work}" class="btn btn-secondary">Browse Work</a>
+                <a th:href="@{/contact}" class="btn btn-primary">Contact Us &rarr;</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

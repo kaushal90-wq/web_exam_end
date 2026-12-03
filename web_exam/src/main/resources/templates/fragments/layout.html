@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' | Angaar Labs Studio'">Angaar Labs Studio</title>
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/studio.css}">
+    <script th:src="@{/js/studio.js}" defer></script>
+</head>
+<body>
+
+<header th:fragment="navbar(activePage)" class="site-header">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="container header-inner">
+        <a th:href="@{/}" class="brand" aria-label="Angaar Labs Studio Home">
+            <span class="brand-mark" aria-hidden="true">AL</span>
+            <span>Angaar Labs</span>
+        </a>
+
+        <button type="button"
+                class="nav-toggle"
+                id="nav-toggle-btn"
+                aria-expanded="false"
+                aria-controls="primary-navigation"
+                aria-label="Toggle navigation menu">
+            <span aria-hidden="true">&#9776;</span>
+        </button>
+
+        <nav id="primary-navigation" class="site-nav" aria-label="Primary navigation">
+            <a th:href="@{/}" class="nav-link" th:classappend="${activePage == 'home'} ? 'is-active'">Home</a>
+            <a th:href="@{/services}" class="nav-link" th:classappend="${activePage == 'services'} ? 'is-active'">Services</a>
+            <a th:href="@{/work}" class="nav-link" th:classappend="${activePage == 'work'} ? 'is-active'">Work</a>
+            <a th:href="@{/about}" class="nav-link" th:classappend="${activePage == 'about'} ? 'is-active'">About</a>
+            <a th:href="@{/contact}" class="nav-link" th:classappend="${activePage == 'contact'} ? 'is-active'">Contact</a>
+            <a th:href="@{/admin}" class="nav-link nav-link-admin"
+               th:classappend="${activePage == 'admin'} ? 'is-active'">CMS Admin</a>
+        </nav>
+    </div>
+</header>
+
+<footer th:fragment="footer" class="site-footer">
+    <div class="container footer-inner">
+        <div>
+            <strong>Angaar Labs Studio</strong> &mdash; Full-Stack Web Engineering &amp; Design Systems.
+        </div>
+        <div class="chip-list">
+            <a th:href="@{/services}" class="read-link">Services</a>
+            <a th:href="@{/work}" class="read-link">Work</a>
+            <a th:href="@{/contact}" class="read-link">Contact</a>
+            <a th:href="@{/admin}" class="read-link">CMS Admin</a>
+            <a th:href="@{/swagger-ui.html}" class="read-link">API Docs</a>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

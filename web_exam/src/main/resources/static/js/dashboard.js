@@ -1,5 +1,5 @@
 /**
- * Angaar Labs Studio Dashboard — Interactive Mock State, Filtering & Accessibility
+ * Angaar Labs Studio Dashboard — Live Database Actions, Filtering & Accessibility
  */
 (function () {
   const toastRegion = document.getElementById('dashboard-toast');
@@ -7,7 +7,7 @@
   function announce(message, tone = 'success') {
     if (!toastRegion) return;
     toastRegion.innerHTML =
-      `<div class="alert alert-${tone === 'info' ? 'info' : 'success'}" role="status">` +
+      `<div class="alert alert-${tone === 'info' ? 'info' : (tone === 'error' ? 'info' : 'success')}" role="status">` +
       `<span>${escapeHtml(message)}</span>` +
       `<button type="button" class="btn btn-ghost btn-sm" onclick="this.parentElement.remove()">Dismiss</button>` +
       `</div>`;
@@ -62,7 +62,7 @@
     studySearch.addEventListener('input', filterStudies);
   }
 
-  // 3. KPI Live Sync Helpers (Mock UI State)
+  // 3. KPI Live Sync Helpers
   function syncKpis() {
     const rows = Array.from(studyRows());
     const totalStudies = rows.length;
@@ -74,18 +74,20 @@
     if (kpiTotalStudies) kpiTotalStudies.textContent = String(totalStudies);
 
     const inqRows = Array.from(document.querySelectorAll('[data-inquiry-row]'));
-    const newCount = inqRows.filter((r) => r.getAttribute('data-inquiry-status') === 'NEW').length;
+    const newCount = inqRows.filter((r) => {
+      const st = r.getAttribute('data-inquiry-status');
+      return st === 'NEW' || st === 'PENDING';
+    }).length;
     const kpiNewInq = document.getElementById('kpi-new-inquiries');
     if (kpiNewInq) kpiNewInq.textContent = String(newCount);
   }
 
-  // 4. Case Study Quick Actions (Publish/Draft toggle & Edit Modal)
+  // 4. Case Study Quick Actions (Live Publish Toggle & Create Modal)
   const studyModal = document.getElementById('case-study-modal');
   const studyForm = document.getElementById('mock-study-form');
   const studyModalTitle = document.getElementById('study-modal-title');
   const apiPreviewBox = document.getElementById('study-api-preview');
   let lastTriggerBtn = null;
-  let editingRow = null;
 
   function openModal(modalEl, triggerBtn) {
     lastTriggerBtn = triggerBtn || null;
@@ -126,143 +128,141 @@
   const newStudyBtn = document.getElementById('new-study-btn');
   if (newStudyBtn && studyModal && studyForm) {
     newStudyBtn.addEventListener('click', () => {
-      editingRow = null;
       studyForm.reset();
-      if (studyModalTitle) studyModalTitle.textContent = 'Create Case Study (Mock /api/admin/case-studies)';
+      if (studyModalTitle) studyModalTitle.textContent = 'Create Case Study';
       if (apiPreviewBox) apiPreviewBox.hidden = true;
       openModal(studyModal, newStudyBtn);
     });
   }
 
-  document.getElementById('case-studies-tbody')?.addEventListener('click', (event) => {
+  document.getElementById('case-studies-tbody')?.addEventListener('click', async (event) => {
     const toggleBtn = event.target.closest('[data-toggle-study-status]');
-    const editBtn = event.target.closest('[data-edit-study]');
     const row = event.target.closest('[data-study-row]');
-    if (!row) return;
+    if (!row || !toggleBtn) return;
 
-    if (toggleBtn) {
-      const current = row.getAttribute('data-status');
-      const next = current === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED';
+    const id = row.getAttribute('data-id');
+    const current = row.getAttribute('data-status');
+    const nextPublished = current !== 'PUBLISHED';
+
+    try {
+      const response = await fetch(`/api/admin/case-studies/${encodeURIComponent(id)}/publish?published=${nextPublished}`, {
+        method: 'PATCH',
+        headers: { Accept: 'application/json' }
+      });
+      if (!response.ok) throw new Error('Publish update failed');
+
+      const next = nextPublished ? 'PUBLISHED' : 'DRAFT';
       row.setAttribute('data-status', next);
       const badge = row.querySelector('[data-status-badge]');
       if (badge) {
         badge.textContent = next;
         badge.className = `badge ${next === 'PUBLISHED' ? 'badge-sage' : 'badge-muted'}`;
       }
-      toggleBtn.textContent = next === 'PUBLISHED' ? 'Unpublish' : 'Publish';
+      toggleBtn.textContent = nextPublished ? 'Unpublish' : 'Publish';
       syncKpis();
-      announce(`Case study "${row.getAttribute('data-title')}" set to ${next} in mock UI.`);
-      return;
-    }
-
-    if (editBtn && studyModal && studyForm) {
-      editingRow = row;
-      if (studyModalTitle) studyModalTitle.textContent = 'Edit Case Study (Mock PUT /api/admin/case-studies)';
-      studyForm.elements['title'].value = row.getAttribute('data-title') || '';
-      studyForm.elements['slug'].value = row.getAttribute('data-slug') || '';
-      studyForm.elements['clientName'].value = row.getAttribute('data-client') || '';
-      studyForm.elements['category'].value = row.getAttribute('data-category') || 'Web Apps';
-      studyForm.elements['status'].value = row.getAttribute('data-status') || 'PUBLISHED';
-      studyForm.elements['outcomeSummary'].value = row.getAttribute('data-outcome') || '';
-      studyForm.elements['techStack'].value = row.getAttribute('data-stack') || '';
-      if (apiPreviewBox) apiPreviewBox.hidden = true;
-      openModal(studyModal, editBtn);
+      announce(`Case study "${row.getAttribute('data-title')}" is now ${next}.`);
+    } catch (err) {
+      announce('Could not update case study publish status.', 'error');
     }
   });
 
   if (studyForm) {
-    studyForm.addEventListener('submit', (event) => {
+    studyForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       const title = studyForm.elements['title'].value.trim();
       const rawSlug = studyForm.elements['slug'].value.trim();
-      const slug = rawSlug || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       const clientName = studyForm.elements['clientName'].value.trim();
       const category = studyForm.elements['category'].value;
       const status = studyForm.elements['status'].value;
       const outcomeSummary = studyForm.elements['outcomeSummary'].value.trim();
-      const techStack = studyForm.elements['techStack'].value.trim();
+      const techStackRaw = studyForm.elements['techStack'].value.trim();
+      const tags = techStackRaw.split(',').map((t) => t.trim()).filter(Boolean);
 
       const payload = {
         title,
-        slug,
+        slug: rawSlug || null,
         clientName,
-        category,
-        status,
-        outcomeMetrics: outcomeSummary,
-        techStack
+        industry: 'Technology',
+        serviceCategory: category,
+        summary: outcomeSummary,
+        challenge: `${clientName} needed a scalable, accessible ${category.toLowerCase()} solution.`,
+        solution: `Engineered with ${techStackRaw || 'Spring Boot & Design Tokens'} by Angaar Labs Studio.`,
+        results: outcomeSummary,
+        impactMetric: outcomeSummary.slice(0, 60),
+        projectYear: new Date().getFullYear(),
+        duration: '8 weeks',
+        tags,
+        featured: false,
+        published: status === 'PUBLISHED'
       };
 
-      if (editingRow) {
-        editingRow.setAttribute('data-title', title);
-        editingRow.setAttribute('data-slug', slug);
-        editingRow.setAttribute('data-client', clientName);
-        editingRow.setAttribute('data-category', category);
-        editingRow.setAttribute('data-status', status);
-        editingRow.setAttribute('data-outcome', outcomeSummary);
-        editingRow.setAttribute('data-stack', techStack);
-        editingRow.querySelector('[data-cell-title]').textContent = title;
-        editingRow.querySelector('[data-cell-slug]').textContent = `/work/${slug}`;
-        editingRow.querySelector('[data-cell-client]').textContent = clientName;
-        editingRow.querySelector('[data-cell-category]').textContent = category;
-        editingRow.querySelector('[data-cell-outcome]').textContent = outcomeSummary;
-        const badge = editingRow.querySelector('[data-status-badge]');
-        if (badge) {
-          badge.textContent = status;
-          badge.className = `badge ${status === 'PUBLISHED' ? 'badge-sage' : 'badge-muted'}`;
+      try {
+        const response = await fetch('/api/admin/case-studies', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const saved = await response.json();
+        if (!response.ok) {
+          throw new Error(saved.message || 'Validation failed');
         }
-        announce(`Updated "${title}" in mock CMS state (ready for PUT /api/admin/case-studies).`);
-      } else {
+
         const tbody = document.getElementById('case-studies-tbody');
         if (tbody) {
           const tr = document.createElement('tr');
+          const nextStatus = saved.published ? 'PUBLISHED' : 'DRAFT';
           tr.setAttribute('data-study-row', 'true');
-          tr.setAttribute('data-title', title);
-          tr.setAttribute('data-slug', slug);
-          tr.setAttribute('data-client', clientName);
-          tr.setAttribute('data-category', category);
-          tr.setAttribute('data-status', status);
-          tr.setAttribute('data-outcome', outcomeSummary);
-          tr.setAttribute('data-stack', techStack);
+          tr.setAttribute('data-id', String(saved.id));
+          tr.setAttribute('data-title', saved.title);
+          tr.setAttribute('data-slug', saved.slug);
+          tr.setAttribute('data-client', saved.clientName);
+          tr.setAttribute('data-category', saved.serviceCategory);
+          tr.setAttribute('data-status', nextStatus);
+          tr.setAttribute('data-outcome', saved.summary);
+          tr.setAttribute('data-stack', (saved.tags || []).join(', '));
           tr.innerHTML = `
             <td>
-              <strong data-cell-title>${escapeHtml(title)}</strong>
-              <div class="mono-slug" data-cell-slug>/work/${escapeHtml(slug)}</div>
+              <strong data-cell-title>${escapeHtml(saved.title)}</strong>
+              <div class="mono-slug" data-cell-slug>/work/${escapeHtml(saved.slug)}</div>
             </td>
             <td>
-              <div data-cell-client>${escapeHtml(clientName)}</div>
-              <span class="badge badge-muted" data-cell-category>${escapeHtml(category)}</span>
+              <div data-cell-client>${escapeHtml(saved.clientName)}</div>
+              <div style="margin-top: 0.25rem;">
+                <span class="badge badge-muted" data-cell-category>${escapeHtml(saved.serviceCategory)}</span>
+              </div>
+            </td>
+            <td style="max-width: 20rem;">
+              <div data-cell-outcome>${escapeHtml(saved.summary)}</div>
+              <div class="chip-list"><span class="chip">${escapeHtml((saved.tags || []).join(', '))}</span></div>
             </td>
             <td>
-              <div data-cell-outcome>${escapeHtml(outcomeSummary)}</div>
-              <div class="chip-list"><span class="chip">${escapeHtml(techStack)}</span></div>
-            </td>
-            <td>
-              <span class="badge ${status === 'PUBLISHED' ? 'badge-sage' : 'badge-muted'}" data-status-badge>${escapeHtml(status)}</span>
+              <span class="badge ${saved.published ? 'badge-sage' : 'badge-muted'}" data-status-badge>${nextStatus}</span>
             </td>
             <td>
               <div class="action-row">
-                <button type="button" class="btn btn-secondary btn-sm" data-edit-study>Edit</button>
-                <button type="button" class="btn btn-ghost btn-sm" data-toggle-study-status>${status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}</button>
+                <a href="/admin/case-studies/${saved.id}/edit" class="btn btn-secondary btn-sm">Edit</a>
+                <button type="button" class="btn btn-ghost btn-sm" data-toggle-study-status>${saved.published ? 'Unpublish' : 'Publish'}</button>
               </div>
             </td>`;
           tbody.prepend(tr);
         }
-        announce(`Added "${title}" (/work/${slug}) to mock CMS table.`);
-      }
 
-      if (apiPreviewBox) {
-        apiPreviewBox.hidden = false;
-        apiPreviewBox.textContent =
-          `// Ready for POST /api/admin/case-studies\n` + JSON.stringify(payload, null, 2);
-      }
+        if (apiPreviewBox) {
+          apiPreviewBox.hidden = false;
+          apiPreviewBox.textContent = `// Created via POST /api/admin/case-studies\n` + JSON.stringify(saved, null, 2);
+        }
 
-      syncKpis();
-      filterStudies();
-      closeAllModals();
+        syncKpis();
+        filterStudies();
+        closeAllModals();
+        announce(`Saved "${saved.title}" (/work/${saved.slug}) to the studio database.`);
+      } catch (err) {
+        announce(err.message || 'Unable to save case study.', 'error');
+      }
     });
   }
 
-  // 5. Inquiries Filtering, Status Updates & Brief Modal
+  // 5. Inquiries Filtering, Live Status Persistence & Brief Modal
   const inquiryPills = document.querySelectorAll('[data-inquiry-filter]');
   const inquirySearch = document.getElementById('inquiry-search');
   const inquiryCountLive = document.getElementById('inquiry-count-live');
@@ -300,21 +300,33 @@
   }
 
   const inquiryModal = document.getElementById('inquiry-modal');
-  document.getElementById('inquiries-tbody')?.addEventListener('change', (event) => {
+  document.getElementById('inquiries-tbody')?.addEventListener('change', async (event) => {
     const select = event.target.closest('[data-inquiry-status-select]');
     const row = event.target.closest('[data-inquiry-row]');
     if (!select || !row) return;
 
+    const id = row.getAttribute('data-id');
     const nextStatus = select.value;
-    row.setAttribute('data-inquiry-status', nextStatus);
-    const badge = row.querySelector('[data-inquiry-badge]');
-    if (badge) {
-      badge.textContent = nextStatus;
-      badge.className = `badge ${badgeClassForStatus(nextStatus)}`;
+
+    try {
+      const response = await fetch(`/api/admin/inquiries/${encodeURIComponent(id)}/status?status=${encodeURIComponent(nextStatus)}`, {
+        method: 'PATCH',
+        headers: { Accept: 'application/json' }
+      });
+      if (!response.ok) throw new Error('Failed to update status');
+
+      row.setAttribute('data-inquiry-status', nextStatus);
+      const badge = row.querySelector('[data-inquiry-badge]');
+      if (badge) {
+        badge.textContent = nextStatus;
+        badge.className = `badge ${badgeClassForStatus(nextStatus)}`;
+      }
+      syncKpis();
+      filterInquiries();
+      announce(`Inquiry from ${row.getAttribute('data-sender')} updated to ${nextStatus}.`, 'info');
+    } catch (err) {
+      announce('Could not update inquiry status.', 'error');
     }
-    syncKpis();
-    filterInquiries();
-    announce(`Inquiry from ${row.getAttribute('data-sender')} updated to ${nextStatus} in mock UI.`, 'info');
   });
 
   document.getElementById('inquiries-tbody')?.addEventListener('click', (event) => {

@@ -1,1 +1,186 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>contact</title><link rel="stylesheet" href="/css/base.css"></head><body><nav><a href="/">Home</a> <a href="/services">Services</a> <a href="/work">Work</a> <a href="/about">About</a> <a href="/contact">Contact</a> <a href="/admin">Admin</a></nav><main><h1>Contact</h1><form id="inquiry"><label>Name <input name="name" required></label><label>Email <input name="email" type="email" required></label><label>Phone <input name="phone"></label><label>Message <textarea name="message" required maxlength="2000"></textarea></label><button>Submit</button></form><p id="feedback" role="status"></p><script>document.querySelector('#inquiry').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const out=document.querySelector('#feedback');try{const r=await fetch('/api/inquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});out.textContent=r.ok?'Inquiry submitted successfully':'Submission failed. Check your input.';if(r.ok)f.reset();}catch(err){out.textContent='Connection failed.';}});</script></main></body></html>
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Contact &amp; Project Inquiry')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('contact')}"></header>
+
+<main id="main-content">
+    <section class="page-hero">
+        <div class="container">
+            <span class="eyebrow">Start a Project</span>
+            <h1 class="page-title">Tell us what you are building.</h1>
+            <p class="page-lead">
+                Submit a validated project brief below. Inquiries are saved directly to our studio database and appear
+                immediately in the CMS Admin triage queue.
+            </p>
+        </div>
+    </section>
+
+    <section class="container" style="padding: var(--space-6) 0 var(--space-7);">
+        <div class="detail-grid">
+            <form id="inquiry-form" class="form-card" novalidate style="margin-bottom: 0;">
+                <div id="inquiry-feedback" role="status" aria-live="polite" hidden style="margin-bottom: 1.25rem;"></div>
+
+                <div class="form-grid">
+                    <div class="field-group">
+                        <label class="field-label" for="inq-name">Full Name *</label>
+                        <input id="inq-name" class="input" type="text" name="name" required maxlength="255"
+                               placeholder="e.g. Ananya Sharma">
+                        <span class="field-error" data-error-for="name"></span>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="inq-email">Work Email *</label>
+                        <input id="inq-email" class="input" type="email" name="email" required maxlength="255"
+                               placeholder="ananya@company.com">
+                        <span class="field-error" data-error-for="email"></span>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="inq-phone">Phone (optional)</label>
+                        <input id="inq-phone" class="input" type="tel" name="phone" maxlength="255"
+                               placeholder="+91 98765 43210">
+                        <span class="field-error" data-error-for="phone"></span>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="inq-company">Company / Organization</label>
+                        <input id="inq-company" class="input" type="text" name="company" maxlength="150"
+                               placeholder="e.g. Horizon FinTech">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="inq-service">Service Interest</label>
+                        <select id="inq-service" class="select" name="serviceInterest">
+                            <option value="">Select a capability...</option>
+                            <option th:each="srv : ${services}"
+                                    th:value="${srv.name}"
+                                    th:text="${srv.name}"
+                                    th:selected="${param.service != null and param.service[0] == srv.name}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="inq-budget">Estimated Budget</label>
+                        <select id="inq-budget" class="select" name="budgetRange">
+                            <option value="">Select range...</option>
+                            <option value="$10k - $25k">$10k &ndash; $25k</option>
+                            <option value="$25k - $50k">$25k &ndash; $50k</option>
+                            <option value="$50k+">$50k+</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group form-full">
+                        <label class="field-label" for="inq-timeline">Target Timeline</label>
+                        <input id="inq-timeline" class="input" type="text" name="timeline" maxlength="80"
+                               placeholder="e.g. 6-10 weeks, Q1 launch">
+                    </div>
+
+                    <div class="field-group form-full">
+                        <label class="field-label" for="inq-message">Project Goals &amp; Scope *</label>
+                        <textarea id="inq-message" class="textarea" name="message" required maxlength="2000"
+                                  placeholder="Share your goals, key features, or links to existing products..."></textarea>
+                        <span class="field-error" data-error-for="message"></span>
+                    </div>
+
+                    <div class="form-full chip-list" style="justify-content: space-between;">
+                        <span style="font-size: var(--text-xs); color: var(--color-ink-muted);">
+                            * Required fields are validated on both client and server.
+                        </span>
+                        <button id="inquiry-submit-btn" type="submit" class="btn btn-primary">
+                            Submit Project Inquiry &rarr;
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <aside class="facts-card" aria-label="Studio contact details">
+                <div class="fact-item">
+                    <div class="fact-label">Studio Desk</div>
+                    <div class="fact-value">hello@angaarlabs.studio</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-label">Response SLA</div>
+                    <div class="fact-value">Under 4 business hours</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-label">Admin Verification</div>
+                    <div class="fact-value">
+                        Submitted briefs appear live in
+                        <a th:href="@{/admin}" class="read-link">CMS Admin &rarr;</a>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("inquiry-form");
+    const feedback = document.getElementById("inquiry-feedback");
+    const submitBtn = document.getElementById("inquiry-submit-btn");
+    if (!form || !feedback) return;
+
+    const clearFieldErrors = () => {
+        form.querySelectorAll("[data-error-for]").forEach((el) => {
+            el.textContent = "";
+        });
+    };
+
+    const showFeedback = (type, message) => {
+        feedback.hidden = false;
+        feedback.className = `alert ${type === "success" ? "alert-success" : "alert-error"}`;
+        feedback.textContent = message;
+    };
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearFieldErrors();
+        feedback.hidden = true;
+
+        const payload = Object.fromEntries(new FormData(form).entries());
+        if (!payload.name?.trim() || !payload.email?.trim() || !payload.message?.trim()) {
+            if (!payload.name?.trim()) form.querySelector('[data-error-for="name"]').textContent = "Name is required";
+            if (!payload.email?.trim()) form.querySelector('[data-error-for="email"]').textContent = "Email is required";
+            if (!payload.message?.trim()) form.querySelector('[data-error-for="message"]').textContent = "Project details are required";
+            showFeedback("error", "Please fill in the required fields before submitting.");
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting...";
+
+        try {
+            const response = await fetch("/api/inquiries", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Accept: "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json().catch(() => ({}));
+
+            if (response.ok) {
+                showFeedback("success", `${data.message || "Inquiry submitted successfully!"} (Reference #${data.id})`);
+                form.reset();
+            } else {
+                const errs = data.fieldErrors || data.errors || {};
+                Object.entries(errs).forEach(([field, msg]) => {
+                    const target = form.querySelector(`[data-error-for="${field}"]`);
+                    if (target) target.textContent = msg;
+                });
+                showFeedback("error", data.message || "Please check the highlighted fields and try again.");
+            }
+        } catch (err) {
+            showFeedback("error", "Unable to reach the server right now. Please try again.");
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Submit Project Inquiry →";
+        }
+    });
+});
+</script>
+</body>
+</html>

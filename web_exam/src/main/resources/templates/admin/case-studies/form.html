@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Edit Case Study' : 'New Case Study')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('admin')}"></header>
+
+<main id="main-content" class="container">
+    <div class="admin-header-bar">
+        <div>
+            <span class="eyebrow">CMS Admin Editor</span>
+            <h1 class="page-title" style="font-size: var(--text-3xl); margin-bottom: 0.25rem;"
+                th:text="${isEdit} ? 'Edit Case Study' : 'Create Case Study'">
+                Create Case Study
+            </h1>
+        </div>
+        <a th:href="@{/admin/case-studies}" class="btn btn-secondary">&larr; Back to Case Studies</a>
+    </div>
+
+    <form class="form-card"
+          th:object="${form}"
+          th:action="${isEdit} ? @{/admin/case-studies/{id}(id=${form.id})} : @{/admin/case-studies}"
+          method="post">
+
+        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-error" role="alert">
+            <div th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div>
+        </div>
+
+        <div class="form-grid">
+            <div class="field-group">
+                <label class="field-label" for="title">Project Title *</label>
+                <input id="title" class="input" type="text" th:field="*{title}" required maxlength="150"
+                       placeholder="e.g. KuberPay Merchant Checkout Redesign">
+                <span class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="slug">URL Slug (optional &mdash; auto-generated)</label>
+                <input id="slug" class="input" type="text" th:field="*{slug}" maxlength="180"
+                       placeholder="auto-generated-from-title">
+                <span class="field-error" th:if="${#fields.hasErrors('slug')}" th:errors="*{slug}"></span>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="clientName">Client Name *</label>
+                <input id="clientName" class="input" type="text" th:field="*{clientName}" required maxlength="120"
+                       placeholder="e.g. KuberPay Financial">
+                <span class="field-error" th:if="${#fields.hasErrors('clientName')}" th:errors="*{clientName}"></span>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="industry">Industry *</label>
+                <input id="industry" class="input" type="text" th:field="*{industry}" required maxlength="80"
+                       list="industry-suggestions" placeholder="e.g. FinTech, Healthcare, SaaS">
+                <datalist id="industry-suggestions">
+                    <option value="FinTech"></option>
+                    <option value="Healthcare"></option>
+                    <option value="E-Commerce"></option>
+                    <option value="SaaS"></option>
+                    <option value="Education"></option>
+                    <option value="Logistics"></option>
+                </datalist>
+                <span class="field-error" th:if="${#fields.hasErrors('industry')}" th:errors="*{industry}"></span>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="serviceCategory">Service Category *</label>
+                <input id="serviceCategory" class="input" type="text" th:field="*{serviceCategory}" required maxlength="80"
+                       list="category-suggestions" placeholder="e.g. Web Engineering">
+                <datalist id="category-suggestions">
+                    <option value="Web Engineering"></option>
+                    <option value="UI/UX &amp; Design Systems"></option>
+                    <option value="Full-Stack Platform"></option>
+                    <option value="Performance &amp; Cloud"></option>
+                </datalist>
+                <span class="field-error" th:if="${#fields.hasErrors('serviceCategory')}" th:errors="*{serviceCategory}"></span>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="impactMetric">Headline Impact Metric</label>
+                <input id="impactMetric" class="input" type="text" th:field="*{impactMetric}" maxlength="80"
+                       placeholder="e.g. +42% Checkout Conversion">
+                <span class="field-error" th:if="${#fields.hasErrors('impactMetric')}" th:errors="*{impactMetric}"></span>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="projectYear">Project Year *</label>
+                <input id="projectYear" class="input" type="number" th:field="*{projectYear}" required min="2000" max="2100">
+                <span class="field-error" th:if="${#fields.hasErrors('projectYear')}" th:errors="*{projectYear}"></span>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="duration">Engagement Duration</label>
+                <input id="duration" class="input" type="text" th:field="*{duration}" maxlength="60"
+                       placeholder="e.g. 10 weeks">
+                <span class="field-error" th:if="${#fields.hasErrors('duration')}" th:errors="*{duration}"></span>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="liveUrl">Live Project URL</label>
+                <input id="liveUrl" class="input" type="url" th:field="*{liveUrl}" maxlength="500"
+                       placeholder="https://example.com">
+                <span class="field-error" th:if="${#fields.hasErrors('liveUrl')}" th:errors="*{liveUrl}"></span>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="coverImageUrl">Cover Image URL (optional)</label>
+                <input id="coverImageUrl" class="input" type="url" th:field="*{coverImageUrl}" maxlength="500"
+                       placeholder="https://...">
+                <span class="field-error" th:if="${#fields.hasErrors('coverImageUrl')}" th:errors="*{coverImageUrl}"></span>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="accentColor">Card Accent Color</label>
+                <input id="accentColor" class="input" type="color" th:field="*{accentColor}" style="height: 2.65rem; padding: 0.25rem;">
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="displayOrder">Display Priority Order</label>
+                <input id="displayOrder" class="input" type="number" th:field="*{displayOrder}" min="0" max="999">
+            </div>
+
+            <div class="field-group form-full">
+                <label class="field-label" for="tagsInput">Tech Stack &amp; Capability Tags (comma-separated)</label>
+                <input id="tagsInput" class="input" type="text" th:field="*{tagsInput}"
+                       placeholder="Spring Boot, Thymeleaf, MySQL, Accessibility">
+                <div class="chip-list" style="margin-top: 0.45rem;">
+                    <span class="field-label">Quick add:</span>
+                    <button type="button" class="tag-chip" data-add-tag="Spring Boot">Spring Boot</button>
+                    <button type="button" class="tag-chip" data-add-tag="Thymeleaf">Thymeleaf</button>
+                    <button type="button" class="tag-chip" data-add-tag="MySQL">MySQL</button>
+                    <button type="button" class="tag-chip" data-add-tag="React">React</button>
+                    <button type="button" class="tag-chip" data-add-tag="Design Tokens">Design Tokens</button>
+                    <button type="button" class="tag-chip" data-add-tag="Accessibility">Accessibility</button>
+                </div>
+            </div>
+
+            <div class="field-group form-full">
+                <label class="field-label" for="summary">Card Summary *</label>
+                <textarea id="summary" class="textarea" th:field="*{summary}" required maxlength="500"
+                          style="min-height: 4.5rem;"
+                          placeholder="Concise 1-2 sentence overview displayed on portfolio cards."></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('summary')}" th:errors="*{summary}"></span>
+            </div>
+
+            <div class="field-group form-full">
+                <label class="field-label" for="challenge">The Challenge *</label>
+                <textarea id="challenge" class="textarea" th:field="*{challenge}" required
+                          placeholder="What problem or constraint did the client face?"></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('challenge')}" th:errors="*{challenge}"></span>
+            </div>
+
+            <div class="field-group form-full">
+                <label class="field-label" for="solution">Architecture &amp; Solution *</label>
+                <textarea id="solution" class="textarea" th:field="*{solution}" required
+                          placeholder="How did Angaar Labs design and engineer the solution?"></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('solution')}" th:errors="*{solution}"></span>
+            </div>
+
+            <div class="field-group form-full">
+                <label class="field-label" for="results">Measurable Results *</label>
+                <textarea id="results" class="textarea" th:field="*{results}" required
+                          placeholder="Describe performance, conversion, reliability, or adoption outcomes."></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('results')}" th:errors="*{results}"></span>
+            </div>
+
+            <div class="form-full checkbox-row">
+                <label class="checkbox-label">
+                    <input type="checkbox" th:field="*{published}">
+                    <span>Published (visible on public /work portfolio)</span>
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" th:field="*{featured}">
+                    <span>Featured case study (highlighted first)</span>
+                </label>
+            </div>
+
+            <div class="form-full chip-list" style="justify-content: flex-end; margin-top: 0.5rem;">
+                <a th:href="@{/admin/case-studies}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary"
+                        th:text="${isEdit} ? 'Save Changes' : 'Create Case Study'">
+                    Create Case Study
+                </button>
+            </div>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
